@@ -1,0 +1,25 @@
+# Ignore Spring Boot build files
+target/
+
+# Ignore IntelliJ files
+.idea/
+
+# Ignore log files
+*.log
+
+# Ignore environment variables
+.env
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+
+# Ignore Python virtual environment
+venv/
+.venv/
+
+# Ignore Eclipse files
+.metadata/
+.settings/
+.project
+.classpath
