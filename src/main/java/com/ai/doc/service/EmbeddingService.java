@@ -1,8 +1,8 @@
 package com.ai.doc.service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +19,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class EmbeddingService {
 
 	private static final Logger log = LoggerFactory.getLogger(EmbeddingService.class);
+
+	// Chunks shorter than this are unlikely to contain a useful explanation
+	private static final int MIN_CHUNK_LENGTH = 200;
 
 	private final DocumentChunkRepository chunkRepository;
 	private final ChunkEmbeddingRepository embeddingRepository;
@@ -61,6 +64,10 @@ public class EmbeddingService {
 
 		try {
 
+			// Remove old embeddings so previously saved index/TOC chunks don't linger
+			embeddingRepository.deleteByDocumentId(documentId);
+			log.info("Old embeddings deleted for document ID: {}", documentId);
+
 			List<DocumentChunk> chunks = chunkRepository.findByDocument_IdOrderByChunkIndexAsc(documentId);
 
 			log.info("Found {} chunks for document ID: {}", chunks.size(), documentId);
@@ -70,15 +77,18 @@ public class EmbeddingService {
 
 			for (DocumentChunk chunk : chunks) {
 
-				Optional<ChunkEmbedding> existing = embeddingRepository.findByChunkId(chunk.getId());
+				String text = chunk.getChunkText();
 
-				if (existing.isPresent()) {
+				// Skip short chunks and index/table-of-contents chunks
+				if (shouldSkip(text)) {
+					String preview = text == null ? "null" : text.substring(0, Math.min(80, text.length()));
+					log.info("Skipping index/short chunk ID: {} -> {}", chunk.getId(), preview);
 					skippedCount++;
 					continue;
 				}
 
 				// Generate embedding using Spring AI
-				List<Double> embedding = generateEmbedding(chunk.getChunkText());
+				List<Double> embedding = generateEmbedding(text);
 
 				// Convert embedding to JSON
 				String embeddingJson = objectMapper.writeValueAsString(embedding);
@@ -106,5 +116,31 @@ public class EmbeddingService {
 			throw e;
 		}
 	}
-	
+
+	// ---------- Filtering helpers ----------
+
+	private boolean shouldSkip(String text) {
+
+		if (text == null || text.isBlank() || text.length() < MIN_CHUNK_LENGTH) {
+			return true;
+		}
+
+		return looksLikeIndexOrToc(text);
+	}
+
+	// Detects chunks where most lines end with a page number, e.g. "Method
+	// overloading ..... 45"
+	private boolean looksLikeIndexOrToc(String text) {
+
+		String[] lines = text.split("\\R");
+
+		if (lines.length < 5) {
+			return false;
+		}
+
+		long indexLines = Arrays.stream(lines).map(String::trim).filter(l -> l.matches(".*(\\.{3,}|\\s)\\d{1,4}$"))
+				.count();
+
+		return (double) indexLines / lines.length > 0.5;
+	}
 }

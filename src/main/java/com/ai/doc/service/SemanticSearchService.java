@@ -98,7 +98,7 @@ public class SemanticSearchService {
 				// Calculate cosine similarity
 				double similarity = similarityService.cosineSimilarity(questionVector, storedVector);
 
-				log.debug("Chunk ID: {}, Similarity: {}", stored.getChunkId(), similarity);
+				log.info("Chunk ID: {}, Similarity: {}", stored.getChunkId(), similarity);
 
 				// Step 4: Retrieve original document chunk
 				DocumentChunk chunk = chunkRepository.findById(stored.getChunkId())
@@ -113,6 +113,13 @@ public class SemanticSearchService {
 					.sorted(Comparator.comparingDouble(SearchResult::getSimilarity).reversed()).limit(5).toList();
 
 			log.info("Semantic search completed. Top {} chunks found", topResults.size());
+			
+			topResults.forEach(result ->
+		    log.info("Retrieved chunk: {}, Similarity: {}, Text: {}",
+		        result.getChunkId(),
+		        result.getSimilarity(),
+		        result.getChunkText())
+		);
 
 			if (!topResults.isEmpty()) {
 				log.info("Highest similarity score: {}", topResults.get(0).getSimilarity());

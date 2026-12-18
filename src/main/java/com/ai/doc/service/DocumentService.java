@@ -36,7 +36,6 @@ public class DocumentService {
 
 	public DocumentService(SpringAiPdfReaderService springAiPdfReaderService, DocumentRepository repository,
 			TextChunkingService textChunkingService, DocumentChunkRepository chunkRepository) {
-
 		this.repository = repository;
 		this.springAiPdfReaderService = springAiPdfReaderService;
 		this.textChunkingService = textChunkingService;
