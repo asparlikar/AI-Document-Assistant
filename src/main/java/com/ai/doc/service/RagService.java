@@ -37,9 +37,9 @@ public class RagService {
 		}
 
 		// Step 3: Generate answer
-		String answer = aiChatService.askDocumentQuestionFromDocuments(question, documents);
+		String answer = aiChatService.askDocumentWithAdvisor(documentId, question);
 
-		log.info("RAG request completed successfully");
+		log.info("RAG request completed successfully , we are using advisor");
 
 		return answer;
 	}

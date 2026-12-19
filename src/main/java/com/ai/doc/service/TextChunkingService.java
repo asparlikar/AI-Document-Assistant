@@ -25,7 +25,6 @@ public class TextChunkingService {
 	public List<String> splitText(String text) {
 
 		log.info("Starting token-based text splitting");
-
 		// Clean first, so whitespace runs and ligatures don't distort chunk sizes
 		String cleaned = cleanText(text);
 		log.info("Text length before cleaning: {}, after: {}", text.length(), cleaned.length());

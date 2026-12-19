@@ -115,11 +115,9 @@ public class SemanticSearchService {
 			log.info("Semantic search completed. Top {} chunks found", topResults.size());
 			
 			topResults.forEach(result ->
-		    log.info("Retrieved chunk: {}, Similarity: {}, Text: {}",
+		    log.info("Retrieved chunk: {}, Similarity: {}",
 		        result.getChunkId(),
-		        result.getSimilarity(),
-		        result.getChunkText())
-		);
+		        result.getSimilarity()));
 
 			if (!topResults.isEmpty()) {
 				log.info("Highest similarity score: {}", topResults.get(0).getSimilarity());

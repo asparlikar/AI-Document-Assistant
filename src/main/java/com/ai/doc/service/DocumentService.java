@@ -79,6 +79,7 @@ public class DocumentService {
 			document.setFileSize(file.getSize());
 			document.setUploadedAt(LocalDateTime.now());
 			log.info("PDF saved successfully at: {}", target);
+			com.ai.doc.entity.Document savedDocument = repository.save(document);
 
 			// Read PDF using Spring AI
 			List<Document> pages = springAiPdfReaderService.readPdf(document.getFilePath());
@@ -95,7 +96,7 @@ public class DocumentService {
 			log.info("Text chunking completed. Total chunks: {}", chunks.size());
 
 			// Save document first to generate its ID
-			com.ai.doc.entity.Document savedDocument = repository.save(document);
+			
 
 			log.info("Document metadata saved. Document ID: {}", savedDocument.getId());
 

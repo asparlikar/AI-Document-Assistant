@@ -21,25 +21,17 @@ import lombok.RequiredArgsConstructor;
 
 public class DocumentController {
 
-	
-	
-	  private  DocumentService documentService;
+	private DocumentService documentService;
 
-	    public DocumentController(DocumentService documentService) {
-	        this.documentService = documentService;
-	    }
+	public DocumentController(DocumentService documentService) {
+		this.documentService = documentService;
+	}
 
+	@PostMapping("/upload")
+	public ResponseEntity<Document> upload(@RequestParam("file") MultipartFile file) throws IOException {
 
-    @PostMapping("/upload")
-    public ResponseEntity<Document> upload(
-            @RequestParam("file") MultipartFile file)
-            throws IOException {
+		Document document = documentService.upload(file);
 
-        Document document =
-                documentService.upload(file);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(document);
-    }
+		return ResponseEntity.status(HttpStatus.CREATED).body(document);
+	}
 }
