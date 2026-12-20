@@ -26,21 +26,16 @@ public class AiChatController {
 		this.documentRepository = documentRepository;
 	}
 
-	@GetMapping("/{documentId}/ask")
-	public ResponseEntity<String> askDocumentQuestion(@PathVariable Long documentId, @RequestParam String question)
+	@GetMapping("/ask")
+	public ResponseEntity<String> askDocumentQuestion( @RequestParam String question)
 			throws Exception {
-
-		// Check the document exists
-		if (!documentRepository.existsById(documentId)) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found with ID: " + documentId);
-		}
 
 		// Check the question isn't empty
 		if (question == null || question.isBlank()) {
 			return ResponseEntity.badRequest().body("Question cannot be empty");
 		}
 
-		String answer = ragService.askDocument(documentId, question);
+		String answer = ragService.askDocument(question);
 		return ResponseEntity.ok(answer);
 	}
 }

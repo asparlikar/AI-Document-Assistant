@@ -25,46 +25,23 @@ public class MySqlVectorStore implements VectorStore {
 	public List<Document> similaritySearch(SearchRequest request) {
 
 		if (request == null || request.getQuery() == null || request.getQuery().isBlank()) {
-
 			throw new IllegalArgumentException("Search query is required");
 		}
 
-		Long documentId = extractDocumentId(request.getFilterExpression());
-
 		try {
+			// Search across all uploaded documents
+			List<SearchResult> results = semanticSearchService.search(request.getQuery());
 
-			// Reuse existing MySQL semantic search
-			List<SearchResult> results = semanticSearchService.search(documentId, request.getQuery());
-
-			// Convert results to Spring AI Documents
 			return results.stream().filter(result -> result.getSimilarity() >= request.getSimilarityThreshold())
 					.limit(request.getTopK())
 					.map(result -> Document.builder().id(String.valueOf(result.getChunkId()))
 							.text(result.getChunkText())
-							.metadata(Map.of("documentId", documentId.toString(), "chunkId", result.getChunkId()))
+							.metadata(Map.of("chunkId", result.getChunkId(), "similarity", result.getSimilarity()))
 							.score(result.getSimilarity()).build())
 					.toList();
 
 		} catch (Exception e) {
-
 			throw new IllegalStateException("MySQL vector search failed", e);
-		}
-	}
-
-	private Long extractDocumentId(Filter.Expression expression) {
-
-		// Require document-specific retrieval
-		if (expression == null || expression.type() != Filter.ExpressionType.EQ
-				|| !(expression.left() instanceof Filter.Key key) || !(expression.right() instanceof Filter.Value value)
-				|| !"documentId".equals(key.key())) {
-
-			throw new IllegalArgumentException("A documentId == 'ID' filter is required");
-		}
-
-		try {
-			return Long.valueOf(value.value().toString());
-		} catch (NumberFormatException e) {
-			throw new IllegalArgumentException("Invalid documentId filter", e);
 		}
 	}
 

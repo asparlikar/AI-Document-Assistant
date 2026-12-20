@@ -18,6 +18,10 @@ public class Document {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
+	@Column(unique = true)
+	private String contentHash;
+	
+
 	private String fileName;
 
 	private String fileType;
@@ -71,5 +75,16 @@ public class Document {
 
 	public void setUploadedAt(LocalDateTime uploadedAt) {
 		this.uploadedAt = uploadedAt;
+	}
+	public String getContentHash() {
+		return contentHash;
+	}
+
+	public void setContentHash(String contentHash) {
+		this.contentHash = contentHash;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
 	}
 }

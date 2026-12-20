@@ -22,22 +22,22 @@ public class RagService {
 		this.aiChatService = aiChatService;
 	}
 
-	public String askDocument(Long documentId, String question) throws Exception {
+	public String askDocument(String question) throws Exception {
 
-		log.info("RAG request started for document ID: {}", documentId);
+	
 
 		// Step 1: Build search request
 		SearchRequest request = SearchRequest.builder().query(question).topK(5).similarityThreshold(0.0).build();
 
 		// Step 2: Retrieve documents
-		List<Document> documents = vectorRetriever.search(documentId, request);
+		List<Document> documents = vectorRetriever.search(request);
 
 		if (documents.isEmpty()) {
 			return "No relevant information found in the document.";
 		}
 
 		// Step 3: Generate answer
-		String answer = aiChatService.askDocumentWithAdvisor(documentId, question);
+		String answer = aiChatService.askDocumentWithAdvisor(question);
 
 		log.info("RAG request completed successfully , we are using advisor");
 

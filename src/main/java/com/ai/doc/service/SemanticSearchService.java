@@ -40,13 +40,10 @@ public class SemanticSearchService {
 		log.info("SemanticSearchService initialized successfully");
 	}
 
-	public List<SearchResult> search(Long documentId, String question) throws Exception {
+	public List<SearchResult> search(String question) throws Exception {
 
-		log.info("Semantic search started for document ID: {}", documentId);
+		log.info("Semantic search started ");
 
-		if (documentId == null) {
-			throw new IllegalArgumentException("Document ID cannot be null");
-		}
 
 		if (question == null || question.isBlank()) {
 			throw new IllegalArgumentException("Question cannot be empty");
@@ -67,11 +64,11 @@ public class SemanticSearchService {
 			log.info("Question embedding generated. Dimensions: {}", questionVector.length);
 
 			// Step 2: Fetch stored embeddings from MySQL
-			List<ChunkEmbedding> storedEmbeddings = embeddingRepository.findByDocumentId(documentId);
+			List<ChunkEmbedding> storedEmbeddings = embeddingRepository.findAll();
 
 			if (storedEmbeddings.isEmpty()) {
 
-				log.warn("No embeddings found for document ID: {}", documentId);
+				log.warn("No embeddings found ");
 
 				return List.of();
 			}
@@ -127,7 +124,7 @@ public class SemanticSearchService {
 
 		} catch (Exception e) {
 
-			log.error("Semantic search failed for document ID: {}", documentId, e);
+			log.error("Semantic search failed facing exception{}",e);
 
 			throw e;
 		}
